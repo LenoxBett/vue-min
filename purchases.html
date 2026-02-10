@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Purchases | MiniMart</title>
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Shared dark theme -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <div class="container">
+      <div id="app">
+        <!-- NAVBAR -->
+        <nav class="navbar d-flex align-items-center">
+          <div style="display: flex; align-items: center; gap: 14px">
+            <a class="navbar-brand" href="index.html">🛒 MiniMart</a>
+            <a class="nav-link" href="products.html">Products</a>
+            <a class="nav-link active" href="purchases.html">Purchases</a>
+            <a class="nav-link" href="sales.html">Sales</a>
+          </div>
+
+          <div
+            style="
+              margin-left: auto;
+              display: flex;
+              gap: 10px;
+              align-items: center;
+            "
+          >
+            <span
+              class="token-pill small"
+              v-if="localStorage.getItem('access_token')"
+            >
+              Token: Available
+            </span>
+            <button class="btn-logout" @click="onLogout">Logout</button>
+          </div>
+        </nav>
+
+        <!-- HEADER -->
+        <div class="page-header" style="margin-top: 14px">
+          <h1>Purchases</h1>
+          <div class="small text-muted">Inventory / Purchases</div>
+        </div>
+
+        <!-- content card -->
+        <div class="card">
+          <div v-if="loading" class="center small text-muted">
+            Loading purchases…
+          </div>
+
+          <div v-if="errorMessage" class="alert alert-danger" role="alert">
+            {{ errorMessage }}
+          </div>
+
+          <div
+            v-if="purchases.length === 0 && !loading"
+            class="text-muted center small"
+          >
+            No purchases available.
+          </div>
+
+          <div v-if="purchases.length > 0" class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Product ID</th>
+                  <th>Product Name</th>
+                  <th>Quantity</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="p in purchases" :key="p.id">
+                  <td>{{ p.id }}</td>
+                  <td>{{ p.product_id }}</td>
+                  <td class="name">{{ p.product_name }}</td>
+                  <td>{{ p.quantity }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <p class="footer-note">MiniMart • Purchases © 2025</p>
+      </div>
+    </div>
+
+    <!-- libs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.8/axios.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/2.7.16/vue.min.js"></script>
+
+    <!-- page script -->
+    <script>
+  new Vue({
+    el: "#app",
+    data: {
+      purchases: [],
+      loading: false,
+      errorMessage: "",
+    },
+    methods: {
+      async fetchPurchases() {
+        this.loading = true;
+        this.errorMessage = "";
+        try {
+          const res = await api.get("http://127.0.0.1:5000/api/purchases");
+          this.purchases = Array.isArray(res.data) ? res.data : [];
+        } catch (err) {
+          // show friendly message; keep user on page
+          this.errorMessage =
+            "Failed to load purchases. Please check your token or API.";
+          if (err.response && err.response.status === 401) {
+            // unauthorized — redirect to login if you prefer:
+            // auth.requireAuth(true);
+          }
+        } finally {
+          this.loading = false;
+        }
+      },
+
+      onLogout() {
+        auth.logout(true); // clears token and redirects to login.html
+      },
+    },
+
+    mounted() {
+      // require a token and redirect if missing
+      auth.requireAuth(false);
+      const token = auth.getToken();
+      if (token) this.fetchPurchases();
+    },
+  });
+
+    </script>
+  </body>
+</html>

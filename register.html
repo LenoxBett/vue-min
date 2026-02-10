@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Register | MiniMart</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar d-flex align-items-center">
+      <div style="display:flex; gap:14px; align-items:center;">
+        <a class="navbar-brand" href="index.html">🛒 MiniMart</a>
+      </div>
+      <div style="margin-left:auto">
+        <a class="nav-link" href="login.html">Login</a>
+      </div>
+    </nav>
+
+    <div style="max-width:520px; margin:48px auto;">
+      <div class="card p-4">
+        <h3 class="mb-3">Create Account</h3>
+
+        <form id="regForm">
+          <div class="mb-3">
+            <label class="small">Full name</label>
+            <input id="name" class="form-control" type="text" required />
+          </div>
+          <div class="mb-3">
+            <label class="small">Email</label>
+            <input id="email" class="form-control" type="email" required />
+          </div>
+          <div class="mb-3">
+            <label class="small">Password</label>
+            <input id="password" class="form-control" type="password" required />
+          </div>
+
+          <div id="error" class="text-danger small" style="display:none;"></div>
+
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary w-100" type="submit">Register</button>
+          </div>
+        </form>
+
+        <p class="small text-muted mt-3">Already have an account? <a href="login.html">Login</a></p>
+      </div>
+    </div>
+
+    <p class="footer-note">MiniMart • © 2025</p>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.8/axios.min.js"></script>
+  <script src="js/api.js"></script>
+
+  <script>
+    (function () {
+      const form = document.getElementById("regForm");
+      const errorEl = document.getElementById("error");
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        errorEl.style.display = "none";
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        try {
+          const res = await api.post("/api/register", { name, email, password });
+          // assume success
+          window.location.href = "login.html";
+        } catch (err) {
+          console.error(err);
+          const msg = err.response?.data?.msg || err.response?.data?.error || err.message || "Registration failed";
+          errorEl.textContent = msg;
+          errorEl.style.display = "block";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
