@@ -10,14 +10,42 @@
 </head>
 <body>
   <div class="container">
-    <nav class="navbar d-flex align-items-center">
-      <div style="display:flex; gap:14px; align-items:center;">
-        <a class="navbar-brand" href="index.html">🛒 MiniMart</a>
-      </div>
-      <div style="margin-left:auto">
-        <a class="nav-link" href="login.html">Login</a>
-      </div>
-    </nav>
+                    <ul class="navbar nav nav-underline justify-content-center mb-4 p-3">
+          <li class="nav-item" v-if="loggedin">
+            <a class="navbar-brand" href="dashboard.html">MiniMart</a>
+          </li>
+          <li class="nav-item" v-if="loggedin">
+            <a class="nav-link" href="index.html">Home</a>
+          </li>
+          <li class="nav-item" v-if="loggedin">
+            <a class="nav-link active" href="dashboard.html">Dashboard</a>
+          </li>
+          <li class="nav-item" v-if="loggedin">
+            <a class="nav-link" href="products.html">Products</a>
+          </li>
+          <li class="nav-item" v-if="loggedin">
+            <a class="nav-link" href="purchases.html">Purchases</a>
+          </li>
+          <li class="nav-item" v-if="loggedin">
+            <a class="nav-link" href="sales.html">Sales</a>
+          </li>
+
+          <div
+            style="
+              margin-left: auto;
+              display: flex;
+              gap: 10px;
+              align-items: center;
+            "
+          >
+            <span
+              class="token-pill small"
+              id="userNameBadge"
+              style="display: none"
+            ></span>
+            <button class="btn-logout" id="logoutBtn">Logout</button>
+          </div>
+        </ul>
 
     <div style="max-width:520px; margin:48px auto;">
       <div class="card p-4">
@@ -48,7 +76,7 @@
       </div>
     </div>
 
-    <p class="footer-note">MiniMart • © 2025</p>
+    <p class="footer-note">MiniMart - Dashboard (c) 2025</p>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.8/axios.min.js"></script>
@@ -61,11 +89,11 @@
       form.addEventListener("submit", async (ev) => {
         ev.preventDefault();
         errorEl.style.display = "none";
-        const name = document.getElementById("name").value.trim();
+        const username = document.getElementById("name").value.trim();
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
         try {
-          const res = await api.post("/api/register", { name, email, password });
+          const res = await api.post("/register", { username, email, password });
           // assume success
           window.location.href = "login.html";
         } catch (err) {
@@ -79,3 +107,7 @@
   </script>
 </body>
 </html>
+
+
+
+
